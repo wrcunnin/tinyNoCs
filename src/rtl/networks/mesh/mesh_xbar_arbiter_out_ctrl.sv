@@ -13,7 +13,7 @@ import mesh_pkg::*;
 
 module mesh_xbar_arbiter_out_ctrl (
     input logic clk,
-    input logic nrst,
+    input logic rst,
 
     // Output is ready
     input logic pop_ready,
@@ -45,8 +45,8 @@ module mesh_xbar_arbiter_out_ctrl (
   assign is0gt2 = lru[0] > lru[2];
   assign is1gt2 = lru[1] > lru[2];
 
-  always_ff @(posedge clk, negedge nrst) begin : LRU_STATE
-    if (!nrst) begin
+  always_ff @(posedge clk) begin : LRU_STATE
+    if (rst) begin
       lru[0] <= 2'd0;
       lru[1] <= 2'd1;
       lru[2] <= 2'd2;

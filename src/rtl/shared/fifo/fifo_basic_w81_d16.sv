@@ -10,7 +10,7 @@ module fifo_basic_w81_d16 #(
 ) (
     // Clock, async reset
     input logic clk,
-    input logic nrst,
+    input logic rst,
 
     // Push Interface
     input  logic             push_valid,

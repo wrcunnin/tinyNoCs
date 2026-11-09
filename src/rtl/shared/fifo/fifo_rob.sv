@@ -17,7 +17,7 @@ module fifo_rob #(
 ) (
     // Clock, async reset
     input logic clk,
-    input logic nrst,
+    input logic rst,
 
     // Indicating if the buffer is full and empty
     output logic fifo_rob_full,
@@ -88,8 +88,8 @@ assign req_pop  = req_pop_valid && req_pop_ready;
 assign net_push = net_push_valid && net_push_ready;
 assign net_pop  = net_pop_valid && net_pop_ready;
 
-always_ff @( posedge clk, negedge nrst ) begin : fifoRouterFF
-    if (!nrst) begin
+always_ff @( posedge clk ) begin : fifoRouterFF
+    if (rst) begin
         for (int i = 0; i < Depth; i++) begin
             fifo_rob_buffer[i].comp   <= 1'b0;
             fifo_rob_buffer[i].sent   <= 1'b1;
@@ -208,8 +208,8 @@ end
 
 `ifndef SYNTHESIS
 logic [DepthBits:0] occupancy, next_occupancy;
-always_ff @( posedge clk, negedge nrst ) begin
-    if (!nrst)
+always_ff @( posedge clk ) begin
+    if (rst)
         occupancy <= '0;
     else
         occupancy <= next_occupancy;

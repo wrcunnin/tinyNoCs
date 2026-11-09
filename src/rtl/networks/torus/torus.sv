@@ -5,7 +5,7 @@ module torus #(
 ) (
     // Clock, async reset
     input logic clk,
-    input logic nrst,
+    input logic arst,
 
     ////////////////////////////////////////////////////////
     // Requester sending data

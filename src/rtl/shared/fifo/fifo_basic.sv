@@ -15,7 +15,7 @@ module fifo_basic #(
 ) (
     // Clock, async reset
     input logic              clk,
-    input logic              nrst,
+    input logic              rst,
 
     // Push Interface
     input logic              push_valid,
@@ -51,12 +51,11 @@ module fifo_basic #(
     end
   endfunction
 
-  always_ff @(posedge clk, negedge nrst) begin : fifoBasicFF
-    if (!nrst) begin
+  always_ff @(posedge clk) begin : fifoBasicFF
+    if (rst) begin
       buffer     <= '0;
       pop_ptr    <= '0;
       push_ptr   <= '0;
-    // TODO(wrcunnin): make push_ready deassert when in reset, but assert when out. maybe when sync reset is added?
       push_ready <= '1;
       pop_valid  <= '0;
     end else begin
@@ -106,8 +105,8 @@ module fifo_basic #(
 
 `ifndef SYNTHESIS
   logic [DepthBits:0] occupancy, next_occupancy;
-  always_ff @(posedge clk, negedge nrst) begin
-    if (!nrst) occupancy <= '0;
+  always_ff @(posedge clk) begin
+    if (rst) occupancy <= '0;
     else occupancy <= next_occupancy;
   end
   always_comb begin

@@ -5,7 +5,7 @@ import torus_pkg::*;
 module torus_xbar #(
     parameter int unsigned BufferRxDepth
 ) (
-    input logic clk, nrst,
+    input logic clk, arst,
 
     ////////////////////////////////////////////////////////
     // Straps
@@ -38,6 +38,17 @@ module torus_xbar #(
     `CREATE_MESH_XBAR_IO(torus)
 );
 
+  logic rst;
+
+  /************************************************/
+  /* reset_synchronizer                           */
+  /************************************************/
+  reset_synchronizer reset_synchronizer_inst (
+      .clk,
+      .arst,
+      .rst
+  );
+
 /************************************************/
 /* north_buffer_rx                              */
 /************************************************/
@@ -52,7 +63,7 @@ fifo_basic #(
     .Width(NetPacketBits)
 ) north_buffer_rx (
     .clk(clk),
-    .nrst(nrst),
+    .rst(rst),
     .push_valid(north_buffer_rx_push_valid),
     .push_data(north_buffer_rx_push_data),
     .push_ready(north_buffer_rx_push_ready),
@@ -75,7 +86,7 @@ fifo_basic #(
     .Width(NetPacketBits)
 ) south_buffer_rx (
     .clk(clk),
-    .nrst(nrst),
+    .rst(rst),
     .push_valid(south_buffer_rx_push_valid),
     .push_data(south_buffer_rx_push_data),
     .push_ready(south_buffer_rx_push_ready),
@@ -98,7 +109,7 @@ fifo_basic #(
     .Width(NetPacketBits)
 ) east_buffer_rx (
     .clk(clk),
-    .nrst(nrst),
+    .rst(rst),
     .push_valid(east_buffer_rx_push_valid),
     .push_data(east_buffer_rx_push_data),
     .push_ready(east_buffer_rx_push_ready),
@@ -121,7 +132,7 @@ fifo_basic #(
     .Width(NetPacketBits)
 ) west_buffer_rx (
     .clk(clk),
-    .nrst(nrst),
+    .rst(rst),
     .push_valid(west_buffer_rx_push_valid),
     .push_data(west_buffer_rx_push_data),
     .push_ready(west_buffer_rx_push_ready),
@@ -144,7 +155,7 @@ fifo_basic #(
     .Width(NetPacketBits)
 ) torus_buffer_rx (
     .clk(clk),
-    .nrst(nrst),
+    .rst(rst),
     .push_valid(torus_buffer_rx_push_valid),
     .push_data(torus_buffer_rx_push_data),
     .push_ready(torus_buffer_rx_push_ready),
@@ -187,8 +198,8 @@ logic        torus_xbarb_torus_push_ready;
 logic        torus_xbarb_torus_push_valid;
 net_packet_t torus_xbarb_torus_push_data;
 torus_xbar_arbiter torus_xbarb (
-    .clk(nrst),
-    .nrst(nrst),
+    .clk(rst),
+    .rst(rst),
     .strap_pos_x(strap_pos_x),
     .strap_pos_y(strap_pos_y),
     .strap_max_x(strap_max_x),

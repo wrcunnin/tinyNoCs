@@ -28,11 +28,17 @@ filesets:
       - fifo/fifo_rob.sv
     file_type: systemVerilogSource
 
+  synchronizer:
+    files:
+      - synchronizer/reset_synchronizer.sv
+    file_type: systemVerilogSource
+
   # Put specifically defined macros here
   fifo_basic_hardened_macros:
     files:
       - fifo/fifo_basic_w81_d16.sv
     file_type: systemVerilogSource
+
 
 targets:
   default: &default
@@ -41,4 +47,5 @@ targets:
       - endpoint
       - fifo_basic
       - fifo_rob
+      - synchronizer
       - fifo_basic_hardened_macros

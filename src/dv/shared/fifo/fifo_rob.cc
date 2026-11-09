@@ -204,20 +204,21 @@ void tick (DUT_TYPE& dut, VerilatedFstC& trace) {
 void reset (DUT_TYPE& dut, VerilatedFstC& trace) {
     // Initialize signals
     dut.clk = 0;
-    dut.nrst = 0;
+    dut.rst = 0;
     req_reset(dut);
     net_reset(dut);
 
     tick(dut, trace);
-    dut.nrst = 0;
+    dut.rst = 1;
     tick(dut, trace);
-    dut.nrst = 1;
     tick(dut, trace);
-
     tick(dut, trace);
-    dut.nrst = 0;
     tick(dut, trace);
-    dut.nrst = 1;
+    dut.rst = 0;
+    
+    tick(dut, trace);
+    tick(dut, trace);
+    tick(dut, trace);
     tick(dut, trace);
 }
 

@@ -2,7 +2,7 @@ module mesh_xbar #(
     parameter int unsigned BufferRxDepth
 ) (
     input logic clk,
-    nrst,
+    input logic arst,
 
     ////////////////////////////////////////////////////////
     // Straps
@@ -29,6 +29,17 @@ module mesh_xbar #(
     `CREATE_MESH_XBAR_IO(east)
 );
 
+  logic rst;
+
+  /************************************************/
+  /* reset_synchronizer                           */
+  /************************************************/
+  reset_synchronizer reset_synchronizer_inst (
+      .clk,
+      .arst,
+      .rst
+  );
+
   /************************************************/
   /* north_buffer_rx                              */
   /************************************************/
@@ -43,7 +54,7 @@ module mesh_xbar #(
       .Width(NetPacketBits)
   ) north_buffer_rx (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(north_buffer_rx_push_valid),
       .push_data (north_buffer_rx_push_data),
       .push_ready(north_buffer_rx_push_ready),
@@ -66,7 +77,7 @@ module mesh_xbar #(
       .Width(NetPacketBits)
   ) south_buffer_rx (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(south_buffer_rx_push_valid),
       .push_data (south_buffer_rx_push_data),
       .push_ready(south_buffer_rx_push_ready),
@@ -89,7 +100,7 @@ module mesh_xbar #(
       .Width(NetPacketBits)
   ) east_buffer_rx (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(east_buffer_rx_push_valid),
       .push_data (east_buffer_rx_push_data),
       .push_ready(east_buffer_rx_push_ready),
@@ -112,7 +123,7 @@ module mesh_xbar #(
       .Width(NetPacketBits)
   ) west_buffer_rx (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(west_buffer_rx_push_valid),
       .push_data (west_buffer_rx_push_data),
       .push_ready(west_buffer_rx_push_ready),
@@ -150,7 +161,7 @@ module mesh_xbar #(
   net_packet_t mesh_xbarb_west_push_data;
   mesh_xbar_arbiter mesh_xbarb (
       .clk,
-      .nrst,
+      .rst,
       .strap_pos_x,
       .strap_pos_y,
       .strap_max_x,

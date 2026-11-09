@@ -18,7 +18,7 @@ module ring_16 #(
 ) (
     // Clock, async reset
     input logic clk,
-    input logic nrst,
+    input logic arst,
 
     ////////////////////////////////////////////////////////
     // Requester sending data

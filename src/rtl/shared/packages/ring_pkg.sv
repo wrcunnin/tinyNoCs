@@ -47,7 +47,7 @@ endpoint #( \
     .NetworkType(kRing) \
 ) endpoint_``id`` ( \
     .clk(clk), \
-    .nrst(nrst), \
+    .arst(arst), \
     .strap_endpoint_id_x(endpoint_``id``_strap_endpoint_id_x), \
     .strap_endpoint_id_y(endpoint_``id``_strap_endpoint_id_y), \
     .req_full(endpoint_``id``_req_full), \
@@ -91,7 +91,7 @@ ring_xbar #( \
     .EpBufferRxDepth(BufferRxDepth) \
 ) rxbar_``id`` ( \
     .clk(clk), \
-    .nrst(nrst), \
+    .arst(arst), \
     .strap_endpoint_id(endpoint_id_t'(id)), \
     .net_push_ready(rxbar_``id``_net_push_ready), \
     .net_push_valid(rxbar_``id``_net_push_valid), \

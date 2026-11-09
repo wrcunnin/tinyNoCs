@@ -14,9 +14,9 @@ import mesh_pkg::*;
 module endpoint_tx_arbiter #(
     parameter network_type_t NetworkType = 0
 ) (
-    // Clock, async reset
+    // Clock, sync reset
     input logic clk,
-    nrst,
+    input logic rst,
 
     // Straps
     input endpoint_id_t strap_endpoint_id_x,
@@ -52,8 +52,8 @@ module endpoint_tx_arbiter #(
 
   endpoint_id_t [1:0] dst_id;
 
-  always_ff @(posedge clk, negedge nrst) begin : EPTXARB_LRU
-    if (!nrst) lru <= EPTXARB_REQ;
+  always_ff @(posedge clk) begin : EPTXARB_LRU
+    if (rst) lru <= EPTXARB_REQ;
 
     // if the network is enabled & ready, update the LRU state
     else if (pop_valid && pop_ready) lru <= next_lru;

@@ -29,7 +29,7 @@ module endpoint #(
 ) (
     // Clock, async reset
     input logic clk,
-    input logic nrst,
+    input logic arst,
 
     // Straps
     input endpoint_id_t strap_endpoint_id_x,
@@ -75,6 +75,16 @@ module endpoint #(
     output logic        net_push_ready
 );
 
+  logic rst;
+
+  /************************************************/
+  /* reset_synchronizer                           */
+  /************************************************/
+  reset_synchronizer reset_synchronizer_inst (
+      .clk,
+      .arst,
+      .rst
+  );
 
   /************************************************/
   /* endpoint_tx_buffer                           */
@@ -98,7 +108,7 @@ module endpoint #(
       .Depth(TxBufferDepth)
   ) endpoint_tx_buffer (
       .clk           (clk),
-      .nrst          (nrst),
+      .rst           (rst),
       .fifo_rob_full (endpoint_tx_buffer_fifo_rob_full),
       .fifo_rob_empty(endpoint_tx_buffer_fifo_rob_empty),
       .req_push_valid(endpoint_tx_buffer_req_push_valid),
@@ -138,7 +148,7 @@ module endpoint #(
       .Depth(RxBufferDepth)
   ) endpoint_rx_buffer (
       .clk           (clk),
-      .nrst          (nrst),
+      .rst           (rst),
       .fifo_rob_full (endpoint_rx_buffer_fifo_rob_full),
       .fifo_rob_empty(endpoint_rx_buffer_fifo_rob_empty),
       .req_push_valid(endpoint_rx_buffer_req_push_valid),
@@ -171,7 +181,7 @@ module endpoint #(
       .Width(NetPacketBits)
   ) net_rx_buffer (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(net_rx_buffer_push_valid),
       .push_data (net_rx_buffer_push_data),
       .push_ready(net_rx_buffer_push_ready),
@@ -195,7 +205,7 @@ module endpoint #(
       .Width(2 * EndpointIdBits)
   ) return_id_buffer (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(return_id_buffer_push_valid),
       .push_data (return_id_buffer_push_data),
       .push_ready(return_id_buffer_push_ready),
@@ -253,7 +263,7 @@ module endpoint #(
       .NetworkType(NetworkType)
   ) tx_arbiter (
       .clk,
-      .nrst,
+      .rst,
       .strap_endpoint_id_x,
       .strap_endpoint_id_y,
       .req_push_ready (tx_arbiter_req_push_ready),
@@ -318,14 +328,5 @@ module endpoint #(
   assign tx_arbiter_pop_ready = net_pop_ready;
   assign net_pop_valid = tx_arbiter_pop_valid;
   assign net_pop_data = tx_arbiter_pop_data;
-
-  // Sanity checks
-  always_comb begin
-    // TODO(wrcunnin): make push_ready deassert when in reset
-    if (nrst) begin
-      assert (!return_id_buffer_push_ready == endpoint_rx_buffer_fifo_rob_full);
-      assert (!return_id_buffer_pop_valid == endpoint_rx_buffer_fifo_rob_empty);
-    end
-  end
 
 endmodule

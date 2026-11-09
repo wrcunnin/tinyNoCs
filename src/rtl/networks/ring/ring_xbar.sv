@@ -17,7 +17,7 @@ module ring_xbar #(
 ) (
     // Clock, async reset
     input logic clk,
-    input logic nrst,
+    input logic arst,
 
     ////////////////////////////////////////////////////////
     // Straps
@@ -49,6 +49,17 @@ module ring_xbar #(
 
 );
 
+  logic rst;
+
+  /************************************************/
+  /* reset_synchronizer                           */
+  /************************************************/
+  reset_synchronizer reset_synchronizer_inst (
+      .clk,
+      .arst,
+      .rst
+  );
+
   /************************************************/
   /* net_buffer_rx                                */
   /************************************************/
@@ -64,7 +75,7 @@ module ring_xbar #(
       .Width(NetPacketBits)
   ) net_buffer_rx (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(net_buffer_rx_push_valid),
       .push_data (net_buffer_rx_push_data),
       .push_ready(net_buffer_rx_push_ready),
@@ -89,7 +100,7 @@ module ring_xbar #(
       .Width(NetPacketBits)
   ) endpoint_buffer_rx (
       .clk       (clk),
-      .nrst      (nrst),
+      .rst       (rst),
       .push_valid(endpoint_buffer_rx_push_valid),
       .push_data (endpoint_buffer_rx_push_data),
       .push_ready(endpoint_buffer_rx_push_ready),
@@ -116,7 +127,7 @@ module ring_xbar #(
   net_packet_t xbarb_endpoint_pop_data;
   ring_xbar_arbiter xbarb (
       .clk,
-      .nrst,
+      .rst,
       .strap_endpoint_id,
       .net_push_ready     (xbarb_net_push_ready),
       .net_push_valid     (xbarb_net_push_valid),
