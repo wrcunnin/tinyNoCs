@@ -1,21 +1,33 @@
 {
+    "PDK": "sky130A",
+    "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+
     "DESIGN_NAME": "fifo_basic_w81_d16",
     "VERILOG_FILES": ["dir::../../verilog-fifo-basic-w81-d16/fifo_basic_w81_d16.v"],
-    "CLOCK_PERIOD": 100,
-    "CLOCK_PORT": "CLK",
+    "CLOCK_PERIOD": 10,
+    "CLOCK_PORT": "clk",
 
+    "SYNTH_STRATEGY": "DELAY 1",
     "SYNTH_ABC_BUFFERING": true,
+    "SYNTH_SIZING": true,
     "SYNTH_HIERARCHY_MODE": "flatten",
+    "MAX_FANOUT_CONSTRAINT": 8,
 
-    "ERROR_ON_UNMAPPED_CELLS": false,
+    "ERROR_ON_UNMAPPED_CELLS": true,
 
-    "IO_PIN_H_LAYER": "met1",
+    "FP_CORE_UTIL": 45,
+    "PDN_MULTILAYER": false,
+    "RT_MAX_LAYER": "met4",
+    "IO_PIN_H_LAYER": "met3",
     "IO_PIN_V_LAYER": "met2",
+    "DIODE_ON_PORTS": "in",
 
     "CTS_APPLY_NDR": "none",
     "CTS_SINK_CLUSTERING_MAX_DIAMETER": 50,
     "CTS_SINK_CLUSTERING_SIZE": 20,
 
     "PL_RESIZER_ALLOW_SETUP_VIOS": true,
-    "PL_RESIZER_FIX_HOLD_FIRST": true
+    "PL_RESIZER_FIX_HOLD_FIRST": true,
+    "RUN_POST_GRT_DESIGN_REPAIR": true,
+    "RUN_POST_GRT_RESIZER_TIMING": true
 }
