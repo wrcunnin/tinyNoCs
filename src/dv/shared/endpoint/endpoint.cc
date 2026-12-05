@@ -361,6 +361,7 @@ int main (int argc, char **argv) {
     }
 
     signal(SIGINT, signal_handler);
+    signal(SIGABRT, signal_handler);
 
     std::cout << "------------------" << std::endl;
     std::cout << " Simulation Begin" << std::endl;

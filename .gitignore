@@ -3,6 +3,7 @@ build/**
 
 # waveforms
 **.fst
+**.fst.hier
 
 # vscode junk
 .vscode/**
