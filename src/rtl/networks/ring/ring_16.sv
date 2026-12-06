@@ -36,17 +36,17 @@ module ring_16 #(
 
     ////////////////////////////////////////////////////////
     // Responder sending data
-    input logic [15:0]    resp_push_valid,
-    input packet_t [15:0] resp_push_data,
-    output logic [15:0]   resp_push_ready,
+    input logic [15:0]    rsp_push_valid,
+    input packet_t [15:0] rsp_push_data,
+    output logic [15:0]   rsp_push_ready,
 
     // Responder receiving data
-    output logic    [15:0] resp_pop_valid,
-    output packet_t [15:0] resp_pop_data,
-    input  logic    [15:0] resp_pop_ready,
+    output logic    [15:0] rsp_pop_valid,
+    output packet_t [15:0] rsp_pop_data,
+    input  logic    [15:0] rsp_pop_ready,
 
-    output logic [15:0] resp_full,
-    output logic [15:0] resp_empty
+    output logic [15:0] rsp_full,
+    output logic [15:0] rsp_empty
 );
 
   `CREATE_ENDPOINT_RING_XBAR(0);

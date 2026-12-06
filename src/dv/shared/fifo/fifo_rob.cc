@@ -98,18 +98,18 @@ auto parse_cli(int argc, char **argv) -> std::optional<TBCfg>;
 void signal_handler (int signum);
 void tick (DUT_TYPE& dut, VerilatedFstC& trace);
 void reset (DUT_TYPE& dut, VerilatedFstC& trace);
-void req_reset (DUT_TYPE& dut);
-void net_reset (DUT_TYPE& dut);
-void req_create (
+void alloc_commit_reset (DUT_TYPE& dut);
+void issue_comp_reset (DUT_TYPE& dut);
+void rob_alloc (
     DUT_TYPE& dut,
     bool ren,
     bool wen,
     uint64_t addr,
     uint64_t payload
 );
-void net_req_accept (DUT_TYPE& dut, VerilatedFstC& trace);
-void net_req_comp (DUT_TYPE& dut, std::deque<netReqPacket>& packet_queue);
-void req_complete (DUT_TYPE& dut, VerilatedFstC& trace, netReqPacket packet);
+void rob_issue (DUT_TYPE& dut, VerilatedFstC& trace);
+void rob_comp (DUT_TYPE& dut, std::deque<netReqPacket>& packet_queue);
+void rob_commit (DUT_TYPE& dut, VerilatedFstC& trace, netReqPacket packet);
 
 void print_config (TBCfg& config) {
     std::cout << "Configuration: " << std::endl;
@@ -197,16 +197,16 @@ void tick (DUT_TYPE& dut, VerilatedFstC& trace) {
 
     cycles++;
 
-    req_reset(dut);
-    net_reset(dut);
+    alloc_commit_reset(dut);
+    issue_comp_reset(dut);
 }
 
 void reset (DUT_TYPE& dut, VerilatedFstC& trace) {
     // Initialize signals
     dut.clk = 0;
     dut.rst = 0;
-    req_reset(dut);
-    net_reset(dut);
+    alloc_commit_reset(dut);
+    issue_comp_reset(dut);
 
     tick(dut, trace);
     dut.rst = 1;
@@ -222,49 +222,49 @@ void reset (DUT_TYPE& dut, VerilatedFstC& trace) {
     tick(dut, trace);
 }
 
-void req_reset (DUT_TYPE& dut) {
-    // into FIFO buffer
-    dut.req_push_valid = 0;
-    SET_PACKET_WEN(dut.req_push_data, 0);
-    SET_PACKET_ID(dut.req_push_data, 0);
-    SET_PACKET_ADDR(dut.req_push_data, 0);
-    SET_PACKET_PAYLOAD(dut.req_push_data, 0);
+void alloc_commit_reset (DUT_TYPE& dut) {
+    // Allocate interface
+    dut.alloc_valid = 0;
+    SET_PACKET_WEN(dut.alloc_data, 0);
+    SET_PACKET_ID(dut.alloc_data, 0);
+    SET_PACKET_ADDR(dut.alloc_data, 0);
+    SET_PACKET_PAYLOAD(dut.alloc_data, 0);
 
-    // for committing requests to FIFO
-    dut.req_pop_ready = 0;
+    // Commit interface
+    dut.commit_ready = 0;
 }
 
-void net_reset (DUT_TYPE& dut){
-    // to network
-    dut.net_pop_ready = 0;
+void issue_comp_reset (DUT_TYPE& dut){
+    // Issue interface
+    dut.issue_ready = 0;
 
-    // from network
-    dut.net_push_valid = 0;
-    SET_PACKET_WEN(dut.net_push_data, 0);
-    SET_PACKET_ID(dut.net_push_data, 0);
-    SET_PACKET_ADDR(dut.net_push_data, 0);
-    SET_PACKET_PAYLOAD(dut.net_push_data, 0);
+    // Complete interface
+    dut.comp_valid = 0;
+    SET_PACKET_WEN(dut.comp_data, 0);
+    SET_PACKET_ID(dut.comp_data, 0);
+    SET_PACKET_ADDR(dut.comp_data, 0);
+    SET_PACKET_PAYLOAD(dut.comp_data, 0);
 }
 
-void req_create (
+void rob_alloc (
     DUT_TYPE& dut,
     bool ren,
     bool wen,
     uint64_t addr,
     uint64_t payload
 ) {
-    std::cout << "[INFO] Creating Request to FIFO Router" << std::endl;
-    std::cout << "       req_push_valid        : " << (ren || wen) << std::endl;
-    std::cout << "       req_push_data.wen     : " << wen << std::endl;
-    std::cout << "       req_push_data.addr    : 0x" << std::hex << addr << std::dec << std::endl;
-    std::cout << "       req_push_data.payload : 0x" << std::hex << payload << std::dec << "\n" << std::endl;
+    std::cout << "[INFO] Allocating Entry in FIFO ROB" << std::endl;
+    std::cout << "       alloc_valid        : " << (ren || wen) << std::endl;
+    std::cout << "       alloc_data.wen     : " << wen << std::endl;
+    std::cout << "       alloc_data.addr    : 0x" << std::hex << addr << std::dec << std::endl;
+    std::cout << "       alloc_data.payload : 0x" << std::hex << payload << std::dec << "\n" << std::endl;
 
     // PACKET_T new_packet;
-    dut.req_push_valid = ren || wen;
-    SET_PACKET_WEN(dut.req_push_data, wen);
-    SET_PACKET_ID(dut.req_push_data, 0);
-    SET_PACKET_ADDR(dut.req_push_data, addr);
-    SET_PACKET_PAYLOAD(dut.req_push_data, payload);
+    dut.alloc_valid = ren || wen;
+    SET_PACKET_WEN(dut.alloc_data, wen);
+    SET_PACKET_ID(dut.alloc_data, 0);
+    SET_PACKET_ADDR(dut.alloc_data, addr);
+    SET_PACKET_PAYLOAD(dut.alloc_data, payload);
 
     netReqPacket packet {
         .wen = wen,
@@ -277,26 +277,26 @@ void req_create (
     requestBufferQueue.push_back(packet);
 }
 
-void net_req_accept (DUT_TYPE& dut, VerilatedFstC& trace) {
+void rob_issue (DUT_TYPE& dut, VerilatedFstC& trace) {
     // randomly wait at most 10 cycles before accepting
     for (int i = 0; i < std::rand() % 10; i++) {
         tick(dut, trace);
-        net_reset(dut);
+        issue_comp_reset(dut);
     }
 
-    dut.net_pop_ready = 1;
+    dut.issue_ready = 1;
 
     uint32_t r1 = std::rand();
     uint32_t r2 = std::rand();
     netReqPacket packet {
-        .wen = (bool) GET_PACKET_WEN(dut.net_pop_data),
-        .id = GET_PACKET_ID(dut.net_pop_data),
-        .addr = GET_PACKET_ADDR(dut.net_pop_data),
-        .payload = GET_PACKET_PAYLOAD(dut.net_pop_data),
+        .wen = (bool) GET_PACKET_WEN(dut.issue_data),
+        .id = GET_PACKET_ID(dut.issue_data),
+        .addr = GET_PACKET_ADDR(dut.issue_data),
+        .payload = GET_PACKET_PAYLOAD(dut.issue_data),
         .payload_comp = (( (uint64_t)(r1) ) << 32) + ((uint64_t)(r2))
     };
 
-    std::cout << "[INFO] Network Accepting Request from FIFO Router" << std::endl;
+    std::cout << "[INFO] Issuing Entry from FIFO ROB" << std::endl;
     std::cout << "       Generating a payload comp for TB..." << std::endl;
     std::cout << "       packet.wen     : " << packet.wen << std::endl;
     std::cout << "       packet.id      : " << packet.id << std::endl;
@@ -320,7 +320,7 @@ void net_req_accept (DUT_TYPE& dut, VerilatedFstC& trace) {
     requestBufferQueue.pop_front();
 }
 
-void net_req_comp (
+void rob_comp (
     DUT_TYPE& dut,
     std::deque<netReqPacket>& packet_queue
 ) {
@@ -334,13 +334,13 @@ void net_req_comp (
 
     netReqPacket packet = packet_queue[idx];
 
-    std::cout << "[INFO] Network Completing Request from FIFO Router" << std::endl;
-    std::cout << "       net_push_data.id      : " << packet.id << std::endl;
-    std::cout << "       net_push_data.payload : 0x" << std::hex << packet.payload_comp << std::dec << "\n" << std::endl;
+    std::cout << "[INFO] Completing Entry in FIFO ROB" << std::endl;
+    std::cout << "       comp_data.id      : " << packet.id << std::endl;
+    std::cout << "       comp_data.payload : 0x" << std::hex << packet.payload_comp << std::dec << "\n" << std::endl;
 
-    dut.net_push_valid = 1;
-    SET_PACKET_ID(dut.net_push_data, packet.id);
-    SET_PACKET_PAYLOAD(dut.net_push_data, packet.payload_comp);
+    dut.comp_valid = 1;
+    SET_PACKET_ID(dut.comp_data, packet.id);
+    SET_PACKET_PAYLOAD(dut.comp_data, packet.payload_comp);
 
     int i = 0;
     for (std::deque<netReqPacket>::iterator it = packet_queue.begin(); it != packet_queue.end();) {
@@ -355,24 +355,24 @@ void net_req_comp (
 }
 
 
-void req_complete (DUT_TYPE& dut, VerilatedFstC& trace, netReqPacket packet) {
+void rob_commit (DUT_TYPE& dut, VerilatedFstC& trace, netReqPacket packet) {
     // randomly wait at most 2 cycles before accepting
     for (int i = 0; i < std::rand() % 2; i++) {
         tick(dut, trace);
     }
 
-    dut.req_pop_ready = 1;
-    uint32_t comp_addr = GET_PACKET_ADDR(dut.req_pop_data);
-    uint64_t comp_payload = GET_PACKET_PAYLOAD(dut.req_pop_data);
+    dut.commit_ready = 1;
+    uint32_t comp_addr = GET_PACKET_ADDR(dut.commit_data);
+    uint64_t comp_payload = GET_PACKET_PAYLOAD(dut.commit_data);
 
-    std::cout << "[INFO] Committing Request from FIFO Router" << std::endl;
-    std::cout << "       req_pop_valid    : " << (bool) dut.req_pop_valid << std::endl;
-    std::cout << "       req_addr_comp    : 0x" << std::hex << comp_addr << std::dec << std::endl;
+    std::cout << "[INFO] Committing Entry from FIFO ROB" << std::endl;
+    std::cout << "       commit_valid     : " << (bool) dut.commit_valid << std::endl;
+    std::cout << "       commit_addr      : 0x" << std::hex << comp_addr << std::dec << std::endl;
     std::cout << "       expected addr    : 0x" << std::hex << packet.addr << std::dec << std::endl;
-    std::cout << "       req_payload_comp : 0x" << std::hex << comp_payload << std::dec << std::endl;
+    std::cout << "       commit_payload   : 0x" << std::hex << comp_payload << std::dec << std::endl;
     std::cout << "       expected payload : 0x" << std::hex << packet.payload_comp << std::dec << "\n" << std::endl;
 
-    assert((bool) dut.req_pop_valid);
+    assert((bool) dut.commit_valid);
     assert(packet.addr == comp_addr);
     assert(packet.payload_comp == comp_payload);
     tick(dut, trace);
@@ -420,7 +420,7 @@ int main (int argc, char **argv) {
     for (int i = 0; !dut.fifo_rob_full; i++) {
         uint32_t r1 = std::rand();
         uint32_t r2 = std::rand();
-        req_create(dut,
+        rob_alloc(dut,
             r1 % 2,
             (r1 + 1) % 2,
             r1 + r2,
@@ -436,42 +436,42 @@ int main (int argc, char **argv) {
         assert(dut.fifo_rob_full);
     }
 
-    // take in two requests
-    net_req_accept(dut, trace);
+    // issue two entries
+    rob_issue(dut, trace);
     tick(dut, trace);
-    net_reset(dut);
+    issue_comp_reset(dut);
 
-    net_req_accept(dut, trace);
+    rob_issue(dut, trace);
     tick(dut, trace);
-    net_reset(dut);
+    issue_comp_reset(dut);
 
     assert(even_net_packet_queue.size() == 1);
     assert(odd_net_packet_queue.size() == 1);
 
     for (int i = 0; !even_net_packet_queue.empty() || !odd_net_packet_queue.empty(); i++) {
-        assert(!dut.req_pop_valid);
+        assert(!dut.commit_valid);
 
-        // once there are 2 packets left to send to the network,
+        // once there are 2 packets left to issue,
         // lets start completing some packets out of order
         if (requestBufferQueue.size() <= 2) {
             if (i % 2)
-                net_req_comp(dut, even_net_packet_queue);
+                rob_comp(dut, even_net_packet_queue);
             else
-                net_req_comp(dut, odd_net_packet_queue);
+                rob_comp(dut, odd_net_packet_queue);
         }
 
-        // begin accepting packets into the network once there is valid data available
-        if (requestBufferQueue.size() > 0 && dut.net_pop_valid)
-            net_req_accept(dut, trace);
+        // begin issuing entries once there is valid data available
+        if (requestBufferQueue.size() > 0 && dut.issue_valid)
+            rob_issue(dut, trace);
 
         tick(dut, trace);
-        net_reset(dut);
+        issue_comp_reset(dut);
     }
 
     for (std::deque<netReqPacket>::iterator it = commitBufferQueue.begin(); it != commitBufferQueue.end();) {
-        // need to wait for req_pop_valid to assert before completing a request
-        while (!((bool) dut.req_pop_valid)) tick(dut, trace);
-        req_complete(dut, trace, *it);
+        // need to wait for commit_valid to assert before committing an entry
+        while (!((bool) dut.commit_valid)) tick(dut, trace);
+        rob_commit(dut, trace, *it);
         ++it;
     }
 

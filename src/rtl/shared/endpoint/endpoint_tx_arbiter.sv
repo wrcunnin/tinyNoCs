@@ -30,10 +30,10 @@ module endpoint_tx_arbiter #(
 
     ////////////////////////////////////////////////////////
     // Responder sending data
-    output logic               resp_push_ready,
-    input  logic               resp_push_valid,
-    input  endpoint_id_t [1:0] resp_return_id,
-    input  packet_t            resp_push_data,
+    output logic               rsp_push_ready,
+    input  logic               rsp_push_valid,
+    input  endpoint_id_t [1:0] rsp_return_id,
+    input  packet_t            rsp_push_data,
 
     ////////////////////////////////////////////////////////
     // To Network signals
@@ -64,15 +64,15 @@ module endpoint_tx_arbiter #(
     next_lru = lru;
 
     // If both want to send
-    if (req_push_valid && resp_push_valid) begin
+    if (req_push_valid && rsp_push_valid) begin
       selected = lru;
       next_lru = lru == EPTXARB_REQ ? EPTXARB_RESP : EPTXARB_REQ;
     end  // If the requester is wanting to send & responder has nothing to send
-    else if (req_push_valid && !resp_push_valid) begin
+    else if (req_push_valid && !rsp_push_valid) begin
       selected = EPTXARB_REQ;
       next_lru = EPTXARB_RESP;
     end  // If the responder is wanting to send & requester has nothing to send
-    else if (!req_push_valid && resp_push_valid) begin
+    else if (!req_push_valid && rsp_push_valid) begin
       selected = EPTXARB_RESP;
       next_lru = EPTXARB_REQ;
     end
@@ -80,7 +80,7 @@ module endpoint_tx_arbiter #(
 
   always_comb begin : packetCreation
     req_push_ready = 0;
-    resp_push_ready = 0;
+    rsp_push_ready = 0;
     pop_valid = 0;
     pop_data = '0;
     pop_data.src_id[0] = strap_endpoint_id_x;
@@ -107,10 +107,10 @@ module endpoint_tx_arbiter #(
          // - Set the address in the packet from the FIFO to the return address
     else if (selected == EPTXARB_RESP) begin
       pop_valid = 1;
-      resp_push_ready = pop_ready;
+      rsp_push_ready = pop_ready;
       pop_data.request = 0;
-      pop_data.dst_id = resp_return_id;
-      pop_data.packet = resp_push_data;
+      pop_data.dst_id = rsp_return_id;
+      pop_data.packet = rsp_push_data;
     end
   end
 

@@ -131,7 +131,7 @@ void signal_handler (int signum);
 void tick (DUT_TYPE& dut, VerilatedFstC& trace);
 void reset (DUT_TYPE& dut, VerilatedFstC& trace);
 void req_reset (DUT_TYPE& dut);
-void resp_reset (DUT_TYPE& dut);
+void rsp_reset (DUT_TYPE& dut);
 void req_send (
     DUT_TYPE& dut,
     int endpoint_idx
@@ -140,7 +140,7 @@ void req_comp (
     DUT_TYPE& dut,
     int endpoint_idx
 );
-void resp_send (
+void rsp_send (
     DUT_TYPE& dut,
     int endpoint_idx
 );
@@ -248,7 +248,7 @@ void tick (DUT_TYPE& dut, VerilatedFstC& trace) {
     cycles++;
 
     req_reset(dut);
-    resp_reset(dut);
+    rsp_reset(dut);
 }
 
 void reset (DUT_TYPE& dut, VerilatedFstC& trace) {
@@ -256,7 +256,7 @@ void reset (DUT_TYPE& dut, VerilatedFstC& trace) {
     dut.clk = 0;
     dut.arst = 0;
     req_reset(dut);
-    resp_reset(dut);
+    rsp_reset(dut);
 
     tick(dut, trace);
     dut.arst = 1;
@@ -286,15 +286,15 @@ void req_reset (DUT_TYPE& dut) {
     }
 }
 
-void resp_reset (DUT_TYPE& dut) {
+void rsp_reset (DUT_TYPE& dut) {
     // into FIFO buffer
     for (int i = 0; i < NUM_ENDPOINTS; i++) {
-        SET_LOGIC(dut.resp_pop_ready, 0, i);
-        SET_LOGIC(dut.resp_push_valid, 0, i);
-        SET_PACKET_WEN(dut.resp_push_data, 0, i);
-        SET_PACKET_ID(dut.resp_push_data, 0, i);
-        SET_PACKET_ADDR(dut.resp_push_data, 0, i);
-        SET_PACKET_PAYLOAD(dut.resp_push_data, 0, i);
+        SET_LOGIC(dut.rsp_pop_ready, 0, i);
+        SET_LOGIC(dut.rsp_push_valid, 0, i);
+        SET_PACKET_WEN(dut.rsp_push_data, 0, i);
+        SET_PACKET_ID(dut.rsp_push_data, 0, i);
+        SET_PACKET_ADDR(dut.rsp_push_data, 0, i);
+        SET_PACKET_PAYLOAD(dut.rsp_push_data, 0, i);
     }
 }
 
@@ -386,16 +386,16 @@ void req_comp (
     }
 }
 
-void resp_send (
+void rsp_send (
     DUT_TYPE& dut,
     int endpoint_idx
 ) {
     // if there is a request in the response queue
-    if (GET_LOGIC(dut.resp_pop_valid, endpoint_idx)) {
-        bool req_wen = (bool) GET_PACKET_WEN(dut.resp_pop_data, endpoint_idx);
-        uint32_t req_id = GET_PACKET_ID(dut.resp_pop_data, endpoint_idx);
-        uint32_t req_addr = GET_PACKET_ADDR(dut.resp_pop_data, endpoint_idx);
-        uint64_t req_payload = GET_PACKET_PAYLOAD(dut.resp_pop_data, endpoint_idx);
+    if (GET_LOGIC(dut.rsp_pop_valid, endpoint_idx)) {
+        bool req_wen = (bool) GET_PACKET_WEN(dut.rsp_pop_data, endpoint_idx);
+        uint32_t req_id = GET_PACKET_ID(dut.rsp_pop_data, endpoint_idx);
+        uint32_t req_addr = GET_PACKET_ADDR(dut.rsp_pop_data, endpoint_idx);
+        uint64_t req_payload = GET_PACKET_PAYLOAD(dut.rsp_pop_data, endpoint_idx);
 
         if (config.debug) {
             std::cout << "[INFO] At Cycle " << cycles << ", Responding to Request in Endpoint " << endpoint_idx << std::endl;
@@ -417,12 +417,12 @@ void resp_send (
         assert(!packet.uninitialized);
 
         // let the response buffer know we are ready to pop
-        SET_LOGIC(dut.resp_pop_ready, 1, endpoint_idx);
+        SET_LOGIC(dut.rsp_pop_ready, 1, endpoint_idx);
 
         // return the payload back to the proper ID in the response queue
-        SET_LOGIC(dut.resp_push_valid, 1, endpoint_idx);
-        SET_PACKET_ID(dut.resp_push_data, req_id, endpoint_idx);
-        SET_PACKET_PAYLOAD(dut.resp_push_data, packet.payload_comp, endpoint_idx);
+        SET_LOGIC(dut.rsp_push_valid, 1, endpoint_idx);
+        SET_PACKET_ID(dut.rsp_push_data, req_id, endpoint_idx);
+        SET_PACKET_PAYLOAD(dut.rsp_push_data, packet.payload_comp, endpoint_idx);
 
         if (config.debug) {
             std::cout << "       start_addr   : 0x" << std::hex << packet.start_addr << std::dec << std::endl;
@@ -476,7 +476,7 @@ int main (int argc, char **argv) {
             if (!config.split_endpoints || i < (NUM_ENDPOINTS / 2))
                 req_send(dut, i);
             if (!config.split_endpoints || i >= (NUM_ENDPOINTS / 2))
-                resp_send(dut, i);
+                rsp_send(dut, i);
             req_comp(dut, i);
         }
         // tick the clock

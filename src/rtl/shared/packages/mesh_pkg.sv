@@ -255,14 +255,14 @@ logic         endpoint_``id``_req_push_ready; \
 logic         endpoint_``id``_req_pop_ready; \
 logic         endpoint_``id``_req_pop_valid; \
 packet_t      endpoint_``id``_req_pop_data; \
-logic         endpoint_``id``_resp_full; \
-logic         endpoint_``id``_resp_empty; \
-logic         endpoint_``id``_resp_pop_ready; \
-logic         endpoint_``id``_resp_pop_valid; \
-packet_t      endpoint_``id``_resp_pop_data; \
-logic         endpoint_``id``_resp_push_valid; \
-packet_t      endpoint_``id``_resp_push_data; \
-logic         endpoint_``id``_resp_push_ready; \
+logic         endpoint_``id``_rsp_full; \
+logic         endpoint_``id``_rsp_empty; \
+logic         endpoint_``id``_rsp_pop_ready; \
+logic         endpoint_``id``_rsp_pop_valid; \
+packet_t      endpoint_``id``_rsp_pop_data; \
+logic         endpoint_``id``_rsp_push_valid; \
+packet_t      endpoint_``id``_rsp_push_data; \
+logic         endpoint_``id``_rsp_push_ready; \
 logic         endpoint_``id``_net_pop_ready; \
 logic         endpoint_``id``_net_pop_valid; \
 net_packet_t  endpoint_``id``_net_pop_data; \
@@ -289,14 +289,14 @@ endpoint #( \
     .req_pop_ready(endpoint_``id``_req_pop_ready), \
     .req_pop_valid(endpoint_``id``_req_pop_valid), \
     .req_pop_data(endpoint_``id``_req_pop_data), \
-    .resp_full(endpoint_``id``_resp_full), \
-    .resp_empty(endpoint_``id``_resp_empty), \
-    .resp_pop_ready(endpoint_``id``_resp_pop_ready), \
-    .resp_pop_valid(endpoint_``id``_resp_pop_valid), \
-    .resp_pop_data(endpoint_``id``_resp_pop_data), \
-    .resp_push_valid(endpoint_``id``_resp_push_valid), \
-    .resp_push_data(endpoint_``id``_resp_push_data), \
-    .resp_push_ready(endpoint_``id``_resp_push_ready), \
+    .rsp_full(endpoint_``id``_rsp_full), \
+    .rsp_empty(endpoint_``id``_rsp_empty), \
+    .rsp_pop_ready(endpoint_``id``_rsp_pop_ready), \
+    .rsp_pop_valid(endpoint_``id``_rsp_pop_valid), \
+    .rsp_pop_data(endpoint_``id``_rsp_pop_data), \
+    .rsp_push_valid(endpoint_``id``_rsp_push_valid), \
+    .rsp_push_data(endpoint_``id``_rsp_push_data), \
+    .rsp_push_ready(endpoint_``id``_rsp_push_ready), \
     .net_pop_ready(endpoint_``id``_net_pop_ready), \
     .net_pop_valid(endpoint_``id``_net_pop_valid), \
     .net_pop_data(endpoint_``id``_net_pop_data), \
@@ -310,17 +310,17 @@ assign req_empty[id] = endpoint_``id``_req_empty; \
 assign req_push_ready[id] = endpoint_``id``_req_push_ready; \
 assign req_pop_valid[id] = endpoint_``id``_req_pop_valid; \
 assign req_pop_data[id] = endpoint_``id``_req_pop_data; \
-assign resp_full[id] = endpoint_``id``_resp_full; \
-assign resp_empty[id] = endpoint_``id``_resp_empty; \
-assign resp_push_ready[id] = endpoint_``id``_resp_push_ready; \
-assign resp_pop_data[id] = endpoint_``id``_resp_pop_data; \
-assign resp_pop_valid[id] = endpoint_``id``_resp_pop_valid; \
+assign rsp_full[id] = endpoint_``id``_rsp_full; \
+assign rsp_empty[id] = endpoint_``id``_rsp_empty; \
+assign rsp_push_ready[id] = endpoint_``id``_rsp_push_ready; \
+assign rsp_pop_data[id] = endpoint_``id``_rsp_pop_data; \
+assign rsp_pop_valid[id] = endpoint_``id``_rsp_pop_valid; \
 assign endpoint_``id``_req_push_valid = req_push_valid[id]; \
 assign endpoint_``id``_req_push_data = req_push_data[id]; \
 assign endpoint_``id``_req_pop_ready = req_pop_ready[id]; \
-assign endpoint_``id``_resp_pop_ready = resp_pop_ready[id]; \
-assign endpoint_``id``_resp_push_valid = resp_push_valid[id]; \
-assign endpoint_``id``_resp_push_data = resp_push_data[id];
+assign endpoint_``id``_rsp_pop_ready = rsp_pop_ready[id]; \
+assign endpoint_``id``_rsp_push_valid = rsp_push_valid[id]; \
+assign endpoint_``id``_rsp_push_data = rsp_push_data[id];
 
   `define CONNECT_MESH_XBARS(xid, yid, net_name, in_direction,
                              out_direction) \

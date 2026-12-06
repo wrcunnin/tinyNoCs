@@ -107,7 +107,7 @@ void signal_handler (int signum);
 void tick (DUT_TYPE& dut, VerilatedFstC& trace);
 void reset (DUT_TYPE& dut, VerilatedFstC& trace);
 void req_reset (DUT_TYPE& dut);
-void resp_reset (DUT_TYPE& dut);
+void rsp_reset (DUT_TYPE& dut);
 void net_reset_tx (DUT_TYPE& dut);
 void net_reset_rx (DUT_TYPE& dut);
 void req_send (
@@ -206,7 +206,7 @@ void tick (DUT_TYPE& dut, VerilatedFstC& trace) {
     cycles++;
 
     req_reset(dut);
-    resp_reset(dut);
+    rsp_reset(dut);
     net_reset_tx(dut);
     net_reset_rx(dut);
 }
@@ -216,7 +216,7 @@ void reset (DUT_TYPE& dut, VerilatedFstC& trace) {
     dut.clk = 0;
     dut.arst = 0;
     req_reset(dut);
-    resp_reset(dut);
+    rsp_reset(dut);
     net_reset_tx(dut);
     net_reset_rx(dut);
 
@@ -246,15 +246,15 @@ void req_reset (DUT_TYPE& dut) {
     dut.req_pop_ready = 0;
 }
 
-void resp_reset (DUT_TYPE& dut) {
+void rsp_reset (DUT_TYPE& dut) {
     // into FIFO buffer
-    dut.resp_pop_ready = 0;
-    dut.resp_push_valid = 0;
-    dut.resp_push_return_addr = 0;
-    SET_PACKET_WEN(dut.resp_push_data, 0);
-    SET_PACKET_ID(dut.resp_push_data, 0);
-    SET_PACKET_ADDR(dut.resp_push_data, 0);
-    SET_PACKET_PAYLOAD(dut.resp_push_data, 0);
+    dut.rsp_pop_ready = 0;
+    dut.rsp_push_valid = 0;
+    dut.rsp_push_return_addr = 0;
+    SET_PACKET_WEN(dut.rsp_push_data, 0);
+    SET_PACKET_ID(dut.rsp_push_data, 0);
+    SET_PACKET_ADDR(dut.rsp_push_data, 0);
+    SET_PACKET_PAYLOAD(dut.rsp_push_data, 0);
 }
 
 void net_reset_tx (DUT_TYPE& dut) {

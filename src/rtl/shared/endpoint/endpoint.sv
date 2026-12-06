@@ -23,7 +23,7 @@ import ring_pkg::*;
 import mesh_pkg::*;
 
 module endpoint #(
-    parameter bit RegisterReqRespInterface = 1'b1,
+    parameter bit RegisterReqRspInterface = 1'b1,
     parameter bit RegisterNetInterface = 1'b1,
 
     parameter int TxBufferDepth = 8,
@@ -54,17 +54,17 @@ module endpoint #(
 
     ////////////////////////////////////////////////////////
     // Responder sending data
-    input logic    resp_push_valid,
-    input packet_t resp_push_data,
-    output logic   resp_push_ready,
+    input logic    rsp_push_valid,
+    input packet_t rsp_push_data,
+    output logic   rsp_push_ready,
 
     // Responder receiving data
-    output logic    resp_pop_valid,
-    output packet_t resp_pop_data,
-    input  logic    resp_pop_ready,
+    output logic    rsp_pop_valid,
+    output packet_t rsp_pop_data,
+    input  logic    rsp_pop_ready,
 
-    output logic resp_full,
-    output logic resp_empty,
+    output logic rsp_full,
+    output logic rsp_empty,
 
     ////////////////////////////////////////////////////////
     // Network sending data
@@ -140,40 +140,42 @@ module endpoint #(
   /************************************************/
   logic    endpoint_tx_buffer_fifo_rob_full;
   logic    endpoint_tx_buffer_fifo_rob_empty;
-  logic    endpoint_tx_buffer_req_push_valid;
-  packet_t endpoint_tx_buffer_req_push_data;
-  logic    endpoint_tx_buffer_req_push_ready;
-  logic    endpoint_tx_buffer_req_pop_valid;
-  logic    endpoint_tx_buffer_req_pop_ready;
-  packet_t endpoint_tx_buffer_req_pop_data;
-  logic    endpoint_tx_buffer_net_pop_valid;
-  logic    endpoint_tx_buffer_net_pop_ready;
-  packet_t endpoint_tx_buffer_net_pop_data;
-  logic    endpoint_tx_buffer_net_push_valid;
-  packet_t endpoint_tx_buffer_net_push_data;
-  logic    endpoint_tx_buffer_net_push_ready;
+  logic    endpoint_tx_buffer_alloc_valid;
+  packet_t endpoint_tx_buffer_alloc_data;
+  logic    endpoint_tx_buffer_alloc_ready;
+  logic    endpoint_tx_buffer_commit_valid;
+  logic    endpoint_tx_buffer_commit_ready;
+  packet_t endpoint_tx_buffer_commit_data;
+  logic    endpoint_tx_buffer_issue_valid;
+  logic    endpoint_tx_buffer_issue_ready;
+  packet_t endpoint_tx_buffer_issue_data;
+  logic    endpoint_tx_buffer_comp_valid;
+  packet_t endpoint_tx_buffer_comp_data;
+  logic    endpoint_tx_buffer_comp_ready;
 
   fifo_rob #(
-      .RegisterReqInterface(RegisterReqRespInterface),
-      .RegisterNetInterface(1'b0),
+      .RegisterAllocInterface (RegisterReqRspInterface),
+      .RegisterCommitInterface(RegisterReqRspInterface),
+      .RegisterIssueInterface (1'b0),
+      .RegisterCompInterface  (1'b0),
       .Depth(TxBufferDepth)
   ) endpoint_tx_buffer (
       .clk           (clk),
       .rst           (rst),
       .fifo_rob_full (endpoint_tx_buffer_fifo_rob_full),
       .fifo_rob_empty(endpoint_tx_buffer_fifo_rob_empty),
-      .req_push_valid(endpoint_tx_buffer_req_push_valid),
-      .req_push_data (endpoint_tx_buffer_req_push_data),
-      .req_push_ready(endpoint_tx_buffer_req_push_ready),
-      .req_pop_valid (endpoint_tx_buffer_req_pop_valid),
-      .req_pop_ready (endpoint_tx_buffer_req_pop_ready),
-      .req_pop_data  (endpoint_tx_buffer_req_pop_data),
-      .net_pop_valid (endpoint_tx_buffer_net_pop_valid),
-      .net_pop_ready (endpoint_tx_buffer_net_pop_ready),
-      .net_pop_data  (endpoint_tx_buffer_net_pop_data),
-      .net_push_valid(endpoint_tx_buffer_net_push_valid),
-      .net_push_data (endpoint_tx_buffer_net_push_data),
-      .net_push_ready(endpoint_tx_buffer_net_push_ready)
+      .alloc_valid   (endpoint_tx_buffer_alloc_valid),
+      .alloc_data    (endpoint_tx_buffer_alloc_data),
+      .alloc_ready   (endpoint_tx_buffer_alloc_ready),
+      .commit_valid  (endpoint_tx_buffer_commit_valid),
+      .commit_ready  (endpoint_tx_buffer_commit_ready),
+      .commit_data   (endpoint_tx_buffer_commit_data),
+      .issue_valid   (endpoint_tx_buffer_issue_valid),
+      .issue_ready   (endpoint_tx_buffer_issue_ready),
+      .issue_data    (endpoint_tx_buffer_issue_data),
+      .comp_valid    (endpoint_tx_buffer_comp_valid),
+      .comp_data     (endpoint_tx_buffer_comp_data),
+      .comp_ready    (endpoint_tx_buffer_comp_ready)
   );
 
 
@@ -182,40 +184,42 @@ module endpoint #(
   /************************************************/
   logic    endpoint_rx_buffer_fifo_rob_full;
   logic    endpoint_rx_buffer_fifo_rob_empty;
-  logic    endpoint_rx_buffer_req_push_valid;
-  packet_t endpoint_rx_buffer_req_push_data;
-  logic    endpoint_rx_buffer_req_push_ready;
-  logic    endpoint_rx_buffer_req_pop_valid;
-  logic    endpoint_rx_buffer_req_pop_ready;
-  packet_t endpoint_rx_buffer_req_pop_data;
-  logic    endpoint_rx_buffer_net_pop_valid;
-  logic    endpoint_rx_buffer_net_pop_ready;
-  packet_t endpoint_rx_buffer_net_pop_data;
-  logic    endpoint_rx_buffer_net_push_valid;
-  packet_t endpoint_rx_buffer_net_push_data;
-  logic    endpoint_rx_buffer_net_push_ready;
+  logic    endpoint_rx_buffer_alloc_valid;
+  packet_t endpoint_rx_buffer_alloc_data;
+  logic    endpoint_rx_buffer_alloc_ready;
+  logic    endpoint_rx_buffer_commit_valid;
+  logic    endpoint_rx_buffer_commit_ready;
+  packet_t endpoint_rx_buffer_commit_data;
+  logic    endpoint_rx_buffer_issue_valid;
+  logic    endpoint_rx_buffer_issue_ready;
+  packet_t endpoint_rx_buffer_issue_data;
+  logic    endpoint_rx_buffer_comp_valid;
+  packet_t endpoint_rx_buffer_comp_data;
+  logic    endpoint_rx_buffer_comp_ready;
 
   fifo_rob #(
-      .RegisterReqInterface(1'b0),
-      .RegisterNetInterface(RegisterReqRespInterface),
+      .RegisterAllocInterface (1'b0),
+      .RegisterCommitInterface(1'b0),
+      .RegisterIssueInterface (RegisterReqRspInterface),
+      .RegisterCompInterface  (RegisterReqRspInterface),
       .Depth(RxBufferDepth)
   ) endpoint_rx_buffer (
       .clk           (clk),
       .rst           (rst),
       .fifo_rob_full (endpoint_rx_buffer_fifo_rob_full),
       .fifo_rob_empty(endpoint_rx_buffer_fifo_rob_empty),
-      .req_push_valid(endpoint_rx_buffer_req_push_valid),
-      .req_push_data (endpoint_rx_buffer_req_push_data),
-      .req_push_ready(endpoint_rx_buffer_req_push_ready),
-      .req_pop_valid (endpoint_rx_buffer_req_pop_valid),
-      .req_pop_ready (endpoint_rx_buffer_req_pop_ready),
-      .req_pop_data  (endpoint_rx_buffer_req_pop_data),
-      .net_pop_valid (endpoint_rx_buffer_net_pop_valid),
-      .net_pop_ready (endpoint_rx_buffer_net_pop_ready),
-      .net_pop_data  (endpoint_rx_buffer_net_pop_data),
-      .net_push_valid(endpoint_rx_buffer_net_push_valid),
-      .net_push_data (endpoint_rx_buffer_net_push_data),
-      .net_push_ready(endpoint_rx_buffer_net_push_ready)
+      .alloc_valid   (endpoint_rx_buffer_alloc_valid),
+      .alloc_data    (endpoint_rx_buffer_alloc_data),
+      .alloc_ready   (endpoint_rx_buffer_alloc_ready),
+      .commit_valid  (endpoint_rx_buffer_commit_valid),
+      .commit_ready  (endpoint_rx_buffer_commit_ready),
+      .commit_data   (endpoint_rx_buffer_commit_data),
+      .issue_valid   (endpoint_rx_buffer_issue_valid),
+      .issue_ready   (endpoint_rx_buffer_issue_ready),
+      .issue_data    (endpoint_rx_buffer_issue_data),
+      .comp_valid    (endpoint_rx_buffer_comp_valid),
+      .comp_data     (endpoint_rx_buffer_comp_data),
+      .comp_ready    (endpoint_rx_buffer_comp_ready)
   );
 
 
@@ -277,10 +281,10 @@ module endpoint #(
   logic               rx_arbiter_req_pop_valid;
   endpoint_id_t [1:0] rx_arbiter_req_return_id;
   packet_t            rx_arbiter_req_pop_data;
-  logic               rx_arbiter_resp_pop_ready;
-  logic               rx_arbiter_resp_pop_valid;
-  endpoint_id_t [1:0] rx_arbiter_resp_return_id;
-  packet_t            rx_arbiter_resp_pop_data;
+  logic               rx_arbiter_rsp_pop_ready;
+  logic               rx_arbiter_rsp_pop_valid;
+  endpoint_id_t [1:0] rx_arbiter_rsp_return_id;
+  packet_t            rx_arbiter_rsp_pop_data;
   logic               rx_arbiter_push_valid;
   logic               rx_arbiter_push_ready;
   net_packet_t        rx_arbiter_push_data;
@@ -290,10 +294,10 @@ module endpoint #(
       .req_pop_valid (rx_arbiter_req_pop_valid),
       .req_return_id (rx_arbiter_req_return_id),
       .req_pop_data  (rx_arbiter_req_pop_data),
-      .resp_pop_ready(rx_arbiter_resp_pop_ready),
-      .resp_pop_valid(rx_arbiter_resp_pop_valid),
-      .resp_return_id(rx_arbiter_resp_return_id),
-      .resp_pop_data (rx_arbiter_resp_pop_data),
+      .rsp_pop_ready(rx_arbiter_rsp_pop_ready),
+      .rsp_pop_valid(rx_arbiter_rsp_pop_valid),
+      .rsp_return_id(rx_arbiter_rsp_return_id),
+      .rsp_pop_data (rx_arbiter_rsp_pop_data),
       .push_valid    (rx_arbiter_push_valid),
       .push_ready    (rx_arbiter_push_ready),
       .push_data     (rx_arbiter_push_data)
@@ -306,10 +310,10 @@ module endpoint #(
   logic               tx_arbiter_req_push_ready;
   logic               tx_arbiter_req_push_valid;
   packet_t            tx_arbiter_req_push_data;
-  logic               tx_arbiter_resp_push_ready;
-  logic               tx_arbiter_resp_push_valid;
-  endpoint_id_t [1:0] tx_arbiter_resp_return_id;
-  packet_t            tx_arbiter_resp_push_data;
+  logic               tx_arbiter_rsp_push_ready;
+  logic               tx_arbiter_rsp_push_valid;
+  endpoint_id_t [1:0] tx_arbiter_rsp_return_id;
+  packet_t            tx_arbiter_rsp_push_data;
   logic               tx_arbiter_pop_valid;
   logic               tx_arbiter_pop_ready;
   net_packet_t        tx_arbiter_pop_data;
@@ -324,10 +328,10 @@ module endpoint #(
       .req_push_ready (tx_arbiter_req_push_ready),
       .req_push_valid (tx_arbiter_req_push_valid),
       .req_push_data  (tx_arbiter_req_push_data),
-      .resp_push_ready(tx_arbiter_resp_push_ready),
-      .resp_push_valid(tx_arbiter_resp_push_valid),
-      .resp_return_id (tx_arbiter_resp_return_id),
-      .resp_push_data (tx_arbiter_resp_push_data),
+      .rsp_push_ready(tx_arbiter_rsp_push_ready),
+      .rsp_push_valid(tx_arbiter_rsp_push_valid),
+      .rsp_return_id (tx_arbiter_rsp_return_id),
+      .rsp_push_data (tx_arbiter_rsp_push_data),
       .pop_valid      (tx_arbiter_pop_valid),
       .pop_ready      (tx_arbiter_pop_ready),
       .pop_data       (tx_arbiter_pop_data)
@@ -339,34 +343,34 @@ module endpoint #(
   /************************************************/
   assign req_full = endpoint_tx_buffer_fifo_rob_full;
   assign req_empty = endpoint_tx_buffer_fifo_rob_empty;
-  assign endpoint_tx_buffer_req_push_valid = req_push_valid;
-  assign endpoint_tx_buffer_req_push_data = req_push_data;
-  assign req_push_ready = endpoint_tx_buffer_req_push_ready;
-  assign endpoint_tx_buffer_req_pop_ready = req_pop_ready;
-  assign endpoint_tx_buffer_net_pop_ready = tx_arbiter_req_push_ready;
-  assign endpoint_tx_buffer_net_push_valid = rx_arbiter_req_pop_valid;
-  assign endpoint_tx_buffer_net_push_data = rx_arbiter_req_pop_data;
-  assign req_pop_valid = endpoint_tx_buffer_req_pop_valid;
-  assign req_pop_data = endpoint_tx_buffer_req_pop_data;
+  assign endpoint_tx_buffer_alloc_valid = req_push_valid;
+  assign endpoint_tx_buffer_alloc_data = req_push_data;
+  assign req_push_ready = endpoint_tx_buffer_alloc_ready;
+  assign endpoint_tx_buffer_commit_ready = req_pop_ready;
+  assign endpoint_tx_buffer_issue_ready = tx_arbiter_req_push_ready;
+  assign endpoint_tx_buffer_comp_valid = rx_arbiter_req_pop_valid;
+  assign endpoint_tx_buffer_comp_data = rx_arbiter_req_pop_data;
+  assign req_pop_valid = endpoint_tx_buffer_commit_valid;
+  assign req_pop_data = endpoint_tx_buffer_commit_data;
 
-  assign resp_full = endpoint_rx_buffer_fifo_rob_full;
-  assign resp_empty = endpoint_rx_buffer_fifo_rob_empty;
-  assign endpoint_rx_buffer_req_push_valid = rx_arbiter_resp_pop_valid;
-  assign endpoint_rx_buffer_req_push_data = rx_arbiter_resp_pop_data;
-  assign endpoint_rx_buffer_req_pop_ready = tx_arbiter_resp_push_ready;
-  assign endpoint_rx_buffer_net_pop_ready = resp_pop_ready;
-  assign endpoint_rx_buffer_net_push_valid = resp_push_valid;
-  assign endpoint_rx_buffer_net_push_data = resp_push_data;
-  assign resp_push_ready = endpoint_rx_buffer_net_push_ready;
-  assign resp_pop_valid = endpoint_rx_buffer_net_pop_valid;
-  assign resp_pop_data = endpoint_rx_buffer_net_pop_data;
+  assign rsp_full = endpoint_rx_buffer_fifo_rob_full;
+  assign rsp_empty = endpoint_rx_buffer_fifo_rob_empty;
+  assign endpoint_rx_buffer_alloc_valid = rx_arbiter_rsp_pop_valid;
+  assign endpoint_rx_buffer_alloc_data = rx_arbiter_rsp_pop_data;
+  assign endpoint_rx_buffer_commit_ready = tx_arbiter_rsp_push_ready;
+  assign endpoint_rx_buffer_issue_ready = rsp_pop_ready;
+  assign endpoint_rx_buffer_comp_valid = rsp_push_valid;
+  assign endpoint_rx_buffer_comp_data = rsp_push_data;
+  assign rsp_push_ready = endpoint_rx_buffer_comp_ready;
+  assign rsp_pop_valid = endpoint_rx_buffer_issue_valid;
+  assign rsp_pop_data = endpoint_rx_buffer_issue_data;
 
-  assign return_id_buffer_pop_ready = tx_arbiter_resp_push_ready;
-  assign return_id_buffer_push_valid = rx_arbiter_resp_pop_valid;
-  assign return_id_buffer_push_data = rx_arbiter_resp_return_id;
+  assign return_id_buffer_pop_ready = tx_arbiter_rsp_push_ready;
+  assign return_id_buffer_push_valid = rx_arbiter_rsp_pop_valid;
+  assign return_id_buffer_push_data = rx_arbiter_rsp_return_id;
 
-  assign rx_arbiter_req_pop_ready = endpoint_tx_buffer_net_push_ready;
-  assign rx_arbiter_resp_pop_ready = endpoint_rx_buffer_req_push_ready;
+  assign rx_arbiter_req_pop_ready = endpoint_tx_buffer_comp_ready;
+  assign rx_arbiter_rsp_pop_ready = endpoint_rx_buffer_alloc_ready;
   assign rx_arbiter_push_valid = net_rx_buffer_pop_valid;
   assign rx_arbiter_push_data = net_rx_buffer_pop_data;
   assign net_push_ready_internal = net_rx_buffer_push_ready;
@@ -375,11 +379,11 @@ module endpoint #(
   assign net_rx_buffer_push_valid = net_push_valid_internal;
   assign net_rx_buffer_push_data = net_push_data_internal;
 
-  assign tx_arbiter_req_push_valid = endpoint_tx_buffer_net_pop_valid;
-  assign tx_arbiter_req_push_data = endpoint_tx_buffer_net_pop_data;
-  assign tx_arbiter_resp_push_valid = endpoint_rx_buffer_req_pop_valid;
-  assign tx_arbiter_resp_return_id = return_id_buffer_pop_data;
-  assign tx_arbiter_resp_push_data = endpoint_rx_buffer_req_pop_data;
+  assign tx_arbiter_req_push_valid = endpoint_tx_buffer_issue_valid;
+  assign tx_arbiter_req_push_data = endpoint_tx_buffer_issue_data;
+  assign tx_arbiter_rsp_push_valid = endpoint_rx_buffer_commit_valid;
+  assign tx_arbiter_rsp_return_id = return_id_buffer_pop_data;
+  assign tx_arbiter_rsp_push_data = endpoint_rx_buffer_commit_data;
   assign tx_arbiter_pop_ready = net_pop_ready_internal;
   assign net_pop_valid_internal = tx_arbiter_pop_valid;
   assign net_pop_data_internal = tx_arbiter_pop_data;
