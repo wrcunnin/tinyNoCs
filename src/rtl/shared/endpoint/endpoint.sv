@@ -26,8 +26,10 @@ module endpoint #(
     parameter bit RegisterReqRspInterface = 1'b1,
     parameter bit RegisterNetInterface = 1'b1,
 
-    parameter int TxBufferDepth = 8,
-    parameter int RxBufferDepth = 8,
+    parameter int TxBufferDepth    = 8,
+    parameter int RxBufferDepth    = 8,
+    parameter int TxIssueFifoDepth = 0,
+    parameter int RxIssueFifoDepth = 0,
     parameter network_type_t NetworkType = kRing
 ) (
     // Clock, async reset
@@ -158,7 +160,8 @@ module endpoint #(
       .RegisterCommitInterface(RegisterReqRspInterface),
       .RegisterIssueInterface (1'b0),
       .RegisterCompInterface  (1'b0),
-      .Depth(TxBufferDepth)
+      .Depth                  (TxBufferDepth),
+      .IssueFifoDepth         (TxIssueFifoDepth)
   ) endpoint_tx_buffer (
       .clk           (clk),
       .rst           (rst),
@@ -202,7 +205,8 @@ module endpoint #(
       .RegisterCommitInterface(1'b0),
       .RegisterIssueInterface (RegisterReqRspInterface),
       .RegisterCompInterface  (RegisterReqRspInterface),
-      .Depth(RxBufferDepth)
+      .Depth                  (RxBufferDepth),
+      .IssueFifoDepth         (RxIssueFifoDepth)
   ) endpoint_rx_buffer (
       .clk           (clk),
       .rst           (rst),
@@ -365,12 +369,12 @@ module endpoint #(
   assign rsp_pop_valid = endpoint_rx_buffer_issue_valid;
   assign rsp_pop_data = endpoint_rx_buffer_issue_data;
 
-  assign return_id_buffer_pop_ready = tx_arbiter_rsp_push_ready;
-  assign return_id_buffer_push_valid = rx_arbiter_rsp_pop_valid;
+  assign return_id_buffer_pop_ready = tx_arbiter_rsp_push_ready && endpoint_rx_buffer_commit_valid;
+  assign return_id_buffer_push_valid = rx_arbiter_rsp_pop_valid && endpoint_rx_buffer_alloc_ready;
   assign return_id_buffer_push_data = rx_arbiter_rsp_return_id;
 
   assign rx_arbiter_req_pop_ready = endpoint_tx_buffer_comp_ready;
-  assign rx_arbiter_rsp_pop_ready = endpoint_rx_buffer_alloc_ready;
+  assign rx_arbiter_rsp_pop_ready = endpoint_rx_buffer_alloc_ready && return_id_buffer_push_ready;
   assign rx_arbiter_push_valid = net_rx_buffer_pop_valid;
   assign rx_arbiter_push_data = net_rx_buffer_pop_data;
   assign net_push_ready_internal = net_rx_buffer_push_ready;
