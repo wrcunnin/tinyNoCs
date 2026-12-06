@@ -23,6 +23,11 @@ filesets:
       - fifo/fifo_basic.sv
     file_type: systemVerilogSource
 
+  fifo_reg_valid_data_ready:
+    files:
+      - fifo/fifo_reg_valid_data_ready.sv
+    file_type: systemVerilogSource
+
   fifo_rob:
     files:
       - fifo/fifo_rob.sv
@@ -33,7 +38,7 @@ filesets:
       - synchronizer/reset_synchronizer.sv
     file_type: systemVerilogSource
 
-  # Put specifically defined macros here
+  # Put hardened macros below
   fifo_basic_hardened_macros:
     files:
       - fifo/fifo_basic_w81_d16.sv
@@ -46,6 +51,7 @@ targets:
       - packages
       - endpoint
       - fifo_basic
+      - fifo_reg_valid_data_ready
       - fifo_rob
       - synchronizer
       - fifo_basic_hardened_macros

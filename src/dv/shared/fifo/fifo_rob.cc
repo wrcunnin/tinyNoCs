@@ -310,11 +310,6 @@ void net_req_accept (DUT_TYPE& dut, VerilatedFstC& trace) {
         even_net_packet_queue.push_back(packet);
 
     // sanity checks
-    if (packet.wen != requestBufferQueue.front().wen) {
-        std::cout << "requestBufferQueue.front().addr: 0x" << std::hex << requestBufferQueue.front().addr << std::dec << "\n" << std::endl;
-        exit(1);
-    };
-
     netReqPacket request = requestBufferQueue.front();
     assert(packet.wen == request.wen);
     assert(packet.addr == request.addr);
@@ -465,8 +460,8 @@ int main (int argc, char **argv) {
                 net_req_comp(dut, odd_net_packet_queue);
         }
 
-        // begin accepting packets into the network
-        if (requestBufferQueue.size() > 0)
+        // begin accepting packets into the network once there is valid data available
+        if (requestBufferQueue.size() > 0 && dut.net_pop_valid)
             net_req_accept(dut, trace);
 
         tick(dut, trace);
@@ -474,6 +469,8 @@ int main (int argc, char **argv) {
     }
 
     for (std::deque<netReqPacket>::iterator it = commitBufferQueue.begin(); it != commitBufferQueue.end();) {
+        // need to wait for req_pop_valid to assert before completing a request
+        while (!((bool) dut.req_pop_valid)) tick(dut, trace);
         req_complete(dut, trace, *it);
         ++it;
     }

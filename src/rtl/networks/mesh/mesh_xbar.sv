@@ -1,4 +1,6 @@
 module mesh_xbar #(
+    parameter bit RegisterPushInterface = 1'b0,
+    parameter bit RegisterPopInterface = 1'b1,
     parameter int unsigned BufferRxDepth
 ) (
     input logic clk,
@@ -50,6 +52,8 @@ module mesh_xbar #(
   logic [NetPacketBits-1:0] north_buffer_rx_pop_data;
   logic                     north_buffer_rx_pop_ready;
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(BufferRxDepth),
       .Width(NetPacketBits)
   ) north_buffer_rx (
@@ -73,6 +77,8 @@ module mesh_xbar #(
   logic [NetPacketBits-1:0] south_buffer_rx_pop_data;
   logic                     south_buffer_rx_pop_ready;
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(BufferRxDepth),
       .Width(NetPacketBits)
   ) south_buffer_rx (
@@ -96,6 +102,8 @@ module mesh_xbar #(
   logic [NetPacketBits-1:0] east_buffer_rx_pop_data;
   logic                     east_buffer_rx_pop_ready;
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(BufferRxDepth),
       .Width(NetPacketBits)
   ) east_buffer_rx (
@@ -119,6 +127,8 @@ module mesh_xbar #(
   logic [NetPacketBits-1:0] west_buffer_rx_pop_data;
   logic                     west_buffer_rx_pop_ready;
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(BufferRxDepth),
       .Width(NetPacketBits)
   ) west_buffer_rx (

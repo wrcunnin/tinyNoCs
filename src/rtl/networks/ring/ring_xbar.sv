@@ -12,6 +12,8 @@ import packet_pkg::*;
 import ring_pkg::*;
 
 module ring_xbar #(
+    parameter bit RegisterPushInterface = 1'b0,
+    parameter bit RegisterPopInterface = 1'b1,
     parameter int unsigned NetBufferRxDepth = 8,
     parameter int unsigned EpBufferRxDepth  = 8
 ) (
@@ -71,6 +73,8 @@ module ring_xbar #(
   logic                     net_buffer_rx_pop_ready;
 
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(NetBufferRxDepth),
       .Width(NetPacketBits)
   ) net_buffer_rx (
@@ -96,6 +100,8 @@ module ring_xbar #(
   logic                     endpoint_buffer_rx_pop_ready;
 
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(EpBufferRxDepth),
       .Width(NetPacketBits)
   ) endpoint_buffer_rx (

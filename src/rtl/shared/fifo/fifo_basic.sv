@@ -9,6 +9,9 @@ Description:
 */
 
 module fifo_basic #(
+    parameter bit RegisterPushInterface = 1'b1,
+    parameter bit RegisterPopInterface = 1'b1,
+
     parameter int Depth = 8,
     parameter int Width = 32,
     localparam int DepthBits = $clog2(Depth)
@@ -28,6 +31,14 @@ module fifo_basic #(
     input logic              pop_ready
 );
 
+  // Internal signals
+  logic             push_valid_internal;
+  logic [Width-1:0] push_data_internal;
+  logic             push_ready_internal;
+  logic             pop_valid_internal;
+  logic [Width-1:0] pop_data_internal;
+  logic             pop_ready_internal;
+
   // R/W pointers
   logic [DepthBits-1:0] pop_ptr, next_pop_ptr;
   logic [DepthBits-1:0] push_ptr, next_push_ptr;
@@ -35,8 +46,8 @@ module fifo_basic #(
   // FIFO buffer
   logic [Depth-1:0][Width-1:0] buffer, next_buffer;
 
-  // push_ready/pop_valid next signals
-  logic next_push_ready, next_pop_valid;
+  // push_ready_internal/pop_valid_internal next signals
+  logic next_push_ready_internal, next_pop_valid_internal;
 
   function automatic logic [DepthBits-1:0] updatePointer;
     input logic [DepthBits-1:0] pointer;
@@ -51,19 +62,57 @@ module fifo_basic #(
     end
   endfunction
 
+  if (RegisterPushInterface) begin : gen_push_reg
+    fifo_reg_valid_data_ready #(
+      .Width(Width)
+    ) fifo_reg_valid_data_ready_inst (
+      .clk,
+      .rst,
+      .push_ready,
+      .push_valid,
+      .push_data,
+      .pop_ready(push_ready_internal),
+      .pop_valid(push_valid_internal),
+      .pop_data(push_data_internal)
+    );
+  end else begin : gen_push_assign
+    assign push_ready = push_ready_internal;
+    assign push_valid_internal = push_valid;
+    assign push_data_internal = push_data;
+  end
+
+  if (RegisterPopInterface) begin : gen_pop_reg
+    fifo_reg_valid_data_ready #(
+      .Width(Width)
+    ) fifo_reg_valid_data_ready_inst (
+      .clk,
+      .rst,
+      .push_ready(pop_ready_internal),
+      .push_valid(pop_valid_internal),
+      .push_data(pop_data_internal),
+      .pop_ready,
+      .pop_valid,
+      .pop_data
+    );
+  end else begin : gen_pop_assign
+    assign pop_ready_internal = pop_ready;
+    assign pop_valid = pop_valid_internal;
+    assign pop_data = pop_data_internal;
+  end
+
   always_ff @(posedge clk) begin : fifoBasicFF
     if (rst) begin
       buffer     <= '0;
       pop_ptr    <= '0;
       push_ptr   <= '0;
-      push_ready <= '1;
-      pop_valid  <= '0;
+      push_ready_internal <= '1;
+      pop_valid_internal  <= '0;
     end else begin
       buffer     <= next_buffer;
       pop_ptr    <= next_pop_ptr;
       push_ptr   <= next_push_ptr;
-      push_ready <= next_push_ready;
-      pop_valid  <= next_pop_valid;
+      push_ready_internal <= next_push_ready_internal;
+      pop_valid_internal  <= next_pop_valid_internal;
     end
   end
 
@@ -71,35 +120,35 @@ module fifo_basic #(
     next_buffer = buffer;
     next_pop_ptr = pop_ptr;
     next_push_ptr = push_ptr;
-    pop_data = buffer[pop_ptr];
+    pop_data_internal = buffer[pop_ptr];
 
     // read the data from the buffer & update pop_ptr
-    if (pop_ready && pop_valid) begin
+    if (pop_ready_internal && pop_valid_internal) begin
       next_pop_ptr = updatePointer(pop_ptr);
     end
 
     // write the data to the buffer & update push_ptr
-    if (push_valid && push_ready) begin
-      next_buffer[push_ptr] = push_data;
+    if (push_valid_internal && push_ready_internal) begin
+      next_buffer[push_ptr] = push_data_internal;
       next_push_ptr = updatePointer(push_ptr);
     end
   end
 
-  always_comb begin : controlpush_readypop_valid
-    next_push_ready = push_ready;
-    next_pop_valid = pop_valid;
+  always_comb begin : controlpush_ready_internalpop_valid_internal
+    next_push_ready_internal = push_ready_internal;
+    next_pop_valid_internal = pop_valid_internal;
 
-    // if we're pushing valid data  we need assert pop_valid next cycle
-    // and push_ready is 0 if ptr's are equal
-    if (push_valid && push_ready) begin
-      next_push_ready = next_pop_ptr != next_push_ptr;
-      next_pop_valid = 1'b1;
+    // if we're pushing valid data  we need assert pop_valid_internal next cycle
+    // and push_ready_internal is 0 if ptr's are equal
+    if (push_valid_internal && push_ready_internal) begin
+      next_push_ready_internal = next_pop_ptr != next_push_ptr;
+      next_pop_valid_internal = 1'b1;
     end
-    // if pop interface consumes the data, we assert push_ready next cycle
-    // and pop_valid to 0 if ptr's are equal
-    else if (pop_ready && pop_valid) begin
-      next_push_ready = 1'b1;
-      next_pop_valid = next_pop_ptr != next_push_ptr;
+    // if pop interface consumes the data, we assert push_ready_internal next cycle
+    // and pop_valid_internal to 0 if ptr's are equal
+    else if (pop_ready_internal && pop_valid_internal) begin
+      next_push_ready_internal = 1'b1;
+      next_pop_valid_internal = next_pop_ptr != next_push_ptr;
     end
   end
 
@@ -111,9 +160,9 @@ module fifo_basic #(
   end
   always_comb begin
     next_occupancy = occupancy;
-    if (push_valid && push_ready) next_occupancy = next_occupancy + 1;
+    if (push_valid_internal && push_ready_internal) next_occupancy = next_occupancy + 1;
 
-    if (pop_ready && pop_valid) next_occupancy = next_occupancy - 1;
+    if (pop_ready_internal && pop_valid_internal) next_occupancy = next_occupancy - 1;
   end
 `endif
 

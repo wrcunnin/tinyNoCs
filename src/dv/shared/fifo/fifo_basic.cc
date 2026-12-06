@@ -243,22 +243,13 @@ int main (int argc, char **argv) {
         uint32_t r1 = std::rand();
         produce(dut, r1);
         tick(dut, trace);
-
-        assert(dut.pop_valid);
     }
 
     assert(!dut.push_ready);
 
     for (int i = 0; dut.pop_valid; i++) {
-        assert(dut.pop_valid);
-
         consume(dut, trace);
-
-        assert(dut.push_ready);
     }
-
-    // FIFO should be empty now
-    assert(!dut.pop_valid);
 
     reset(dut, trace);
     tick(dut, trace);

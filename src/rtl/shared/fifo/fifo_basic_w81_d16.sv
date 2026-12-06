@@ -4,6 +4,8 @@
 // - 8b dst_id
 // - 64b payload
 module fifo_basic_w81_d16 #(
+    localparam bit RegisterPushInterface = 1'b0,
+    localparam bit RegisterPopInterface = 1'b1,
     localparam int Depth = 16,
     localparam int Width = 81,
     localparam int DepthBits = $clog2(Depth)
@@ -24,6 +26,8 @@ module fifo_basic_w81_d16 #(
 );
 
   fifo_basic #(
+      .RegisterPushInterface(RegisterPushInterface),
+      .RegisterPopInterface(RegisterPopInterface),
       .Depth(Depth),
       .Width(Width)
   ) fifo_basic_inst (

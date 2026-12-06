@@ -23,6 +23,9 @@ import ring_pkg::*;
 import mesh_pkg::*;
 
 module endpoint #(
+    parameter bit RegisterReqRespInterface = 1'b1,
+    parameter bit RegisterNetInterface = 1'b1,
+
     parameter int TxBufferDepth = 8,
     parameter int RxBufferDepth = 8,
     parameter network_type_t NetworkType = kRing
@@ -87,6 +90,52 @@ module endpoint #(
   );
 
   /************************************************/
+  /* Network Interface Registering                */
+  /************************************************/
+  logic        net_pop_valid_internal;
+  net_packet_t net_pop_data_internal;
+  logic        net_pop_ready_internal;
+  logic        net_push_valid_internal;
+  net_packet_t net_push_data_internal;
+  logic        net_push_ready_internal;
+
+  if (RegisterNetInterface) begin : gen_net_reg
+    fifo_reg_valid_data_ready #(
+        .Width(NetPacketBits)
+    ) fifo_reg_valid_data_ready_net_push_inst (
+        .clk,
+        .rst,
+        .push_ready(net_push_ready),
+        .push_valid(net_push_valid),
+        .push_data (net_push_data),
+        .pop_ready (net_push_ready_internal),
+        .pop_valid (net_push_valid_internal),
+        .pop_data  (net_push_data_internal)
+    );
+
+    fifo_reg_valid_data_ready #(
+        .Width(NetPacketBits)
+    ) fifo_reg_valid_data_ready_net_pop_inst (
+        .clk,
+        .rst,
+        .push_ready(net_pop_ready_internal),
+        .push_valid(net_pop_valid_internal),
+        .push_data (net_pop_data_internal),
+        .pop_ready (net_pop_ready),
+        .pop_valid (net_pop_valid),
+        .pop_data  (net_pop_data)
+    );
+  end else begin : gen_net_assign
+    assign net_push_ready = net_push_ready_internal;
+    assign net_push_valid_internal = net_push_valid;
+    assign net_push_data_internal = net_push_data;
+
+    assign net_pop_ready_internal = net_pop_ready;
+    assign net_pop_valid = net_pop_valid_internal;
+    assign net_pop_data = net_pop_data_internal;
+  end
+
+  /************************************************/
   /* endpoint_tx_buffer                           */
   /************************************************/
   logic    endpoint_tx_buffer_fifo_rob_full;
@@ -105,6 +154,8 @@ module endpoint #(
   logic    endpoint_tx_buffer_net_push_ready;
 
   fifo_rob #(
+      .RegisterReqInterface(RegisterReqRespInterface),
+      .RegisterNetInterface(1'b0),
       .Depth(TxBufferDepth)
   ) endpoint_tx_buffer (
       .clk           (clk),
@@ -145,6 +196,8 @@ module endpoint #(
   logic    endpoint_rx_buffer_net_push_ready;
 
   fifo_rob #(
+      .RegisterReqInterface(1'b0),
+      .RegisterNetInterface(RegisterReqRespInterface),
       .Depth(RxBufferDepth)
   ) endpoint_rx_buffer (
       .clk           (clk),
@@ -201,6 +254,8 @@ module endpoint #(
   logic               return_id_buffer_pop_ready;
 
   fifo_basic #(
+      .RegisterPushInterface(1'b0),
+      .RegisterPopInterface(1'b0),
       .Depth(RxBufferDepth),
       .Width(2 * EndpointIdBits)
   ) return_id_buffer (
@@ -314,19 +369,19 @@ module endpoint #(
   assign rx_arbiter_resp_pop_ready = endpoint_rx_buffer_req_push_ready;
   assign rx_arbiter_push_valid = net_rx_buffer_pop_valid;
   assign rx_arbiter_push_data = net_rx_buffer_pop_data;
-  assign net_push_ready = net_rx_buffer_push_ready;
+  assign net_push_ready_internal = net_rx_buffer_push_ready;
 
   assign net_rx_buffer_pop_ready = rx_arbiter_push_ready;
-  assign net_rx_buffer_push_valid = net_push_valid;
-  assign net_rx_buffer_push_data = net_push_data;
+  assign net_rx_buffer_push_valid = net_push_valid_internal;
+  assign net_rx_buffer_push_data = net_push_data_internal;
 
   assign tx_arbiter_req_push_valid = endpoint_tx_buffer_net_pop_valid;
   assign tx_arbiter_req_push_data = endpoint_tx_buffer_net_pop_data;
   assign tx_arbiter_resp_push_valid = endpoint_rx_buffer_req_pop_valid;
   assign tx_arbiter_resp_return_id = return_id_buffer_pop_data;
   assign tx_arbiter_resp_push_data = endpoint_rx_buffer_req_pop_data;
-  assign tx_arbiter_pop_ready = net_pop_ready;
-  assign net_pop_valid = tx_arbiter_pop_valid;
-  assign net_pop_data = tx_arbiter_pop_data;
+  assign tx_arbiter_pop_ready = net_pop_ready_internal;
+  assign net_pop_valid_internal = tx_arbiter_pop_valid;
+  assign net_pop_data_internal = tx_arbiter_pop_data;
 
 endmodule
