@@ -12,8 +12,8 @@ Description:
 import packet_pkg::*;
 
 module fifo_rob #(
-    parameter bit RegisterReqInterface = 1'b1,
-    parameter bit RegisterNetInterface = 1'b1,
+    parameter bit RegisterReqInterface = 1'b0,
+    parameter bit RegisterNetInterface = 1'b0,
 
     parameter int Depth = 8,
     localparam int DepthBits = $clog2(Depth)

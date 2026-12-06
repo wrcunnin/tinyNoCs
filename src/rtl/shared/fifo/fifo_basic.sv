@@ -9,8 +9,8 @@ Description:
 */
 
 module fifo_basic #(
-    parameter bit RegisterPushInterface = 1'b1,
-    parameter bit RegisterPopInterface = 1'b1,
+    parameter bit RegisterPushInterface = 1'b0,
+    parameter bit RegisterPopInterface = 1'b0,
 
     parameter int Depth = 8,
     parameter int Width = 32,
