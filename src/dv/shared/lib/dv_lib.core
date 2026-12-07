@@ -1,0 +1,16 @@
+CAPI=2:
+name: tinynocs:src:dv-lib:0.0.1
+description: Header-only C++23 Verilator testbench library for tinyNoCs
+
+filesets:
+  headers:
+    files:
+      - tinynocs_dv/cli.hpp: {file_type: cppSource, is_include_file: true, include_path: .}
+      - tinynocs_dv/sim_harness.hpp: {file_type: cppSource, is_include_file: true, include_path: .}
+      - tinynocs_dv/packet.hpp: {file_type: cppSource, is_include_file: true, include_path: .}
+      - tinynocs_dv/network_tb.hpp: {file_type: cppSource, is_include_file: true, include_path: .}
+
+targets:
+  default:
+    filesets:
+      - headers

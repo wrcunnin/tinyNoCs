@@ -27,7 +27,6 @@ module torus #(
     // Responder sending data
     // Responder wants to send a response packet
     input  logic    [15:0] rsp_push_valid,
-    input  addr_t   [15:0] rsp_push_return_addr,
     input  packet_t [15:0] rsp_push_data,
     output logic    [15:0] rsp_push_ready,
 

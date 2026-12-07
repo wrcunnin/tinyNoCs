@@ -7,6 +7,7 @@ filesets:
     depend:
       - tinynocs:src:rtl-shared:0.0.1
       - tinynocs:src:rtl-torus:0.0.1
+      - tinynocs:src:dv-lib:0.0.1
     files:
       - torus.cc : {file_type: cppSource}
     file_type: systemVerilogSource

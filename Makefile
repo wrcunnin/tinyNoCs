@@ -57,21 +57,30 @@ torus-all: torus-4x4 torus-5x3
 
 
 ###################################
+# Endpoint Test Benches
+###################################
+endpoint:
+	fusesoc --cores-root . run --build --target tb_endpoint tinynocs:src:dv-shared
+	build/tinynocs_src_dv-shared_0.0.1/tb_endpoint-verilator/Vendpoint --trace-en --trace-file waveform_endpoint.fst
+	@echo "Built and ran Endpoint test bench\n"
+
+
+###################################
 # FIFO Basic Test Benches
 ###################################
 fifo-basic:
 	fusesoc --cores-root . run --build --target tb_fifo_basic tinynocs:src:dv-shared
-	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_basic-verilator/Vfifo_basic --trace-en
+	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_basic-verilator/Vfifo_basic --trace-en --trace-file waveform_fifo_basic.fst
 	@echo "Built and ran Basic FIFO with its default depth\n"
 
 fifo-basic-10:
 	fusesoc --cores-root . run --build --target tb_fifo_basic_10 tinynocs:src:dv-shared
-	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_basic_10-verilator/Vfifo_basic --trace-en
+	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_basic_10-verilator/Vfifo_basic --trace-en --trace-file waveform_fifo_basic_10.fst
 	@echo "Built and ran Basic FIFO with a depth of 10 entries\n"
 
 fifo-basic-64:
 	fusesoc --cores-root . run --build --target tb_fifo_basic_64 tinynocs:src:dv-shared
-	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_basic_64-verilator/Vfifo_basic --trace-en
+	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_basic_64-verilator/Vfifo_basic --trace-en --trace-file waveform_fifo_basic_64.fst
 	@echo "Built and ran Basic FIFO with a depth of 64 entries\n"
 
 fifo-basic-all: fifo-basic fifo-basic-10 fifo-basic-64
@@ -83,17 +92,17 @@ fifo-basic-all: fifo-basic fifo-basic-10 fifo-basic-64
 ###################################
 fifo-rob:
 	fusesoc --cores-root . run --build --target tb_fifo_rob tinynocs:src:dv-shared
-	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_rob-verilator/Vfifo_rob --trace-en
+	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_rob-verilator/Vfifo_rob --trace-en --trace-file waveform_fifo_rob.fst
 	@echo "Built and ran FIFO Router with its default depth\n"
 
 fifo-rob-10:
 	fusesoc --cores-root . run --build --target tb_fifo_rob_10 tinynocs:src:dv-shared
-	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_rob_10-verilator/Vfifo_rob --trace-en
+	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_rob_10-verilator/Vfifo_rob --trace-en --trace-file waveform_fifo_rob_10.fst
 	@echo "Built and ran FIFO Router with a depth of 10 entries\n"
 
 fifo-rob-64:
 	fusesoc --cores-root . run --build --target tb_fifo_rob_64 tinynocs:src:dv-shared
-	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_rob_64-verilator/Vfifo_rob --trace-en
+	build/tinynocs_src_dv-shared_0.0.1/tb_fifo_rob_64-verilator/Vfifo_rob --trace-en --trace-file waveform_fifo_rob_64.fst
 	@echo "Built and ran FIFO Router with a depth of 64 entries\n"
 
 fifo-rob-all: fifo-rob fifo-rob-10 fifo-rob-64
@@ -103,7 +112,7 @@ fifo-rob-all: fifo-rob fifo-rob-10 fifo-rob-64
 # Utility
 ###################################
 clean:
-	rm -rf build waveform.fst.hier waveform.fst
+	rm -rf build waveform*.fst waveform*.fst.hier
 
 clean-synth: clean
 	rm -rf scripts/**/runs verilog-*

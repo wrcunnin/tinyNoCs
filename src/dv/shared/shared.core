@@ -6,6 +6,7 @@ filesets:
   endpoint:
     depend:
       - tinynocs:src:rtl-shared:0.0.1
+      - tinynocs:src:dv-lib:0.0.1
     files:
       - endpoint/endpoint.cc : {file_type: cppSource}
     file_type: systemVerilogSource
@@ -13,6 +14,7 @@ filesets:
   fifo_basic:
     depend:
       - tinynocs:src:rtl-shared:0.0.1
+      - tinynocs:src:dv-lib:0.0.1
     files:
       - fifo/fifo_basic.cc : {file_type: cppSource}
     file_type: systemVerilogSource
@@ -20,6 +22,7 @@ filesets:
   fifo_rob:
     depend:
       - tinynocs:src:rtl-shared:0.0.1
+      - tinynocs:src:dv-lib:0.0.1
     files:
       - fifo/fifo_rob.cc : {file_type: cppSource}
     file_type: systemVerilogSource
@@ -55,7 +58,6 @@ targets:
         verilator_options:
           - -GTxBufferDepth=8
           - -GRxBufferDepth=8
-          - -GENDPOINT_ADDR=2147487744
 
   ###################################
   # FIFO Basic Test Benches
